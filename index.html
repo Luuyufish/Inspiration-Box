@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>灵感盒子</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap');
+
+body{
+  font-family:'Noto Sans SC',sans-serif;
+  min-height:100vh;
+  background:linear-gradient(135deg,#0a0a2e 0%,#1a0a3e 30%,#2d1b69 60%,#1a0a3e 100%);
+  overflow-x:hidden;
+  display:flex;flex-direction:column;align-items:center;
+  color:#e0d4f7;position:relative;
+}
+
+.sparkle-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;overflow:hidden}
+.sparkle{
+  position:absolute;width:3px;height:3px;border-radius:50%;
+  background:white;opacity:0;
+  animation:twinkle var(--dur) var(--delay) infinite ease-in-out;
+}
+@keyframes twinkle{
+  0%,100%{opacity:0;transform:scale(0)}
+  50%{opacity:var(--op);transform:scale(1)}
+}
+
+.floating-orb{
+  position:fixed;border-radius:50%;filter:blur(80px);opacity:.15;pointer-events:none;
+  animation:floatOrb 20s infinite ease-in-out;
+}
+.orb1{width:400px;height:400px;background:#7b2ff7;top:-100px;left:-100px;animation-delay:0s}
+.orb2{width:350px;height:350px;background:#2196f3;bottom:-80px;right:-80px;animation-delay:-7s}
+.orb3{width:300px;height:300px;background:#e040fb;top:50%;left:50%;animation-delay:-14s}
+@keyframes floatOrb{
+  0%,100%{transform:translate(0,0) scale(1)}
+  33%{transform:translate(30px,-20px) scale(1.1)}
+  66%{transform:translate(-20px,30px) scale(0.9)}
+}
+
+header{
+  text-align:center;padding:50px 20px 20px;z-index:1;position:relative;
+}
+header h1{
+  font-size:3rem;font-weight:900;letter-spacing:.1em;
+  background:linear-gradient(90deg,#e0d4f7,#a78bfa,#60a5fa,#c084fc);
+  background-size:200% 200%;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:shimmer 4s ease-in-out infinite;
+  filter:drop-shadow(0 0 20px rgba(167,139,250,.4));
+}
+@keyframes shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+header p{
+  font-size:.95rem;color:rgba(200,180,240,.6);margin-top:8px;font-weight:300;letter-spacing:.15em
+}
+
+.main{z-index:1;position:relative;width:100%;max-width:900px;padding:0 20px}
+
+.box-selector{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:30px 0 40px;
+}
+@media(max-width:600px){.box-selector{grid-template-columns:repeat(2,1fr)}}
+
+.box-btn{
+  background:linear-gradient(135deg,rgba(30,15,70,.6),rgba(20,10,50,.8));
+  border:1.5px solid rgba(167,139,250,.25);
+  border-radius:20px;padding:30px 10px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  transition:all .3s ease;position:relative;overflow:hidden;
+}
+.box-btn::before{
+  content:'';position:absolute;inset:0;border-radius:20px;
+  background:linear-gradient(135deg,rgba(167,139,250,.1),transparent);
+  opacity:0;transition:opacity .3s;
+}
+.box-btn:hover{
+  border-color:rgba(167,139,250,.6);
+  transform:translateY(-4px);
+  box-shadow:0 8px 30px rgba(124,58,237,.3),0 0 60px rgba(167,139,250,.1);
+}
+.box-btn:hover::before{opacity:1}
+.box-btn.active{
+  border-color:rgba(167,139,250,.8);
+  box-shadow:0 0 30px rgba(167,139,250,.3),inset 0 0 30px rgba(167,139,250,.05);
+}
+.box-btn.active::after{
+  content:'';position:absolute;top:8px;right:8px;width:10px;height:10px;
+  border-radius:50%;background:#a78bfa;
+  box-shadow:0 0 10px #a78bfa,0 0 20px #a78bfa;
+  animation:pulse 1.5s infinite;
+}
+@keyframes pulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.3)}}
+
+.box-icon{font-size:2.5rem;filter:drop-shadow(0 0 8px rgba(167,139,250,.5))}
+.box-label{font-size:.9rem;font-weight:500;letter-spacing:.1em;color:rgba(200,180,240,.8)}
+
+.shake-area{
+  display:flex;flex-direction:column;align-items:center;gap:40px;margin-bottom:40px;
+}
+
+.magic-box{
+  width:150px;height:150px;
+  background:linear-gradient(145deg,rgba(60,30,120,.8),rgba(25,10,60,.9));
+  border:2px solid rgba(167,139,250,.3);
+  border-radius:24px;cursor:pointer;position:relative;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .3s ease;
+  box-shadow:0 0 40px rgba(124,58,237,.2),inset 0 0 40px rgba(167,139,250,.05);
+}
+.magic-box:hover{
+  transform:scale(1.05);
+  box-shadow:0 0 60px rgba(124,58,237,.4),inset 0 0 40px rgba(167,139,250,.1);
+  border-color:rgba(167,139,250,.5);
+}
+.magic-box:hover .box-question{transform:scale(1.1);filter:drop-shadow(0 0 15px rgba(167,139,250,.8))}
+
+.box-question{
+  font-size:3.5rem;transition:all .3s ease;
+  filter:drop-shadow(0 0 10px rgba(167,139,250,.5));
+}
+
+.magic-box.shaking{animation:shakeBox .6s ease}
+@keyframes shakeBox{
+  0%{transform:rotate(0)}
+  15%{transform:rotate(-12deg) scale(1.05)}
+  30%{transform:rotate(10deg) scale(1.05)}
+  45%{transform:rotate(-8deg) scale(1.02)}
+  60%{transform:rotate(6deg) scale(1.02)}
+  75%{transform:rotate(-3deg) scale(1)}
+  90%{transform:rotate(1deg)}
+  100%{transform:rotate(0)}
+}
+
+.magic-box .glow{
+  position:absolute;inset:-2px;border-radius:24px;opacity:0;
+  background:linear-gradient(145deg,rgba(167,139,250,.4),rgba(96,165,250,.3));
+  transition:opacity .3s;
+}
+.magic-box:hover .glow{opacity:1}
+
+.results{
+  display:flex;gap:20px;justify-content:center;flex-wrap:wrap;
+  min-height:100px;align-items:center;
+}
+
+.word-card{
+  background:linear-gradient(145deg,rgba(60,30,120,.7),rgba(30,15,70,.9));
+  border:1.5px solid rgba(167,139,250,.3);
+  border-radius:16px;padding:20px 32px;
+  font-size:1.6rem;font-weight:700;
+  color:#e0d4f7;letter-spacing:.15em;
+  opacity:0;transform:translateY(30px) scale(.8);
+  transition:all .5s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 20px rgba(124,58,237,.2);
+  position:relative;overflow:hidden;
+}
+.word-card.visible{opacity:1;transform:translateY(0) scale(1)}
+.word-card:hover{
+  border-color:rgba(167,139,250,.6);
+  box-shadow:0 0 30px rgba(124,58,237,.3);
+  transform:translateY(-3px) scale(1.05);
+}
+.word-card::before{
+  content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;
+  background:conic-gradient(transparent,rgba(167,139,250,.1),transparent,transparent);
+  animation:cardShine 4s linear infinite;
+}
+@keyframes cardShine{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+
+.hint{font-size:.8rem;color:rgba(200,180,240,.4);letter-spacing:.1em;text-align:center}
+
+.history-section{
+  width:100%;max-width:900px;z-index:1;padding:0 20px 60px;margin-top:20px;
+}
+.history-title{
+  font-size:.85rem;color:rgba(200,180,240,.4);letter-spacing:.15em;
+  border-bottom:1px solid rgba(167,139,250,.15);padding-bottom:10px;margin-bottom:15px;
+}
+.history-list{
+  display:flex;flex-direction:column;gap:8px;
+  max-height:200px;overflow-y:auto;
+  scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.2) transparent;
+}
+.history-item{
+  display:flex;align-items:center;gap:10px;
+  font-size:.85rem;color:rgba(200,180,240,.5);
+  padding:6px 0;
+}
+.history-item .tag{
+  background:rgba(167,139,250,.15);border-radius:6px;padding:2px 8px;
+  font-size:.75rem;white-space:nowrap;
+}
+.history-item .words{letter-spacing:.08em}
+
+.burst-particle{
+  position:fixed;width:4px;height:4px;border-radius:50%;pointer-events:none;z-index:100;
+  animation:burstAnim .8s ease-out forwards;
+}
+@keyframes burstAnim{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(0)}
+}
+</style>
+</head>
+<body>
+
+<div class="floating-orb orb1"></div>
+<div class="floating-orb orb2"></div>
+<div class="floating-orb orb3"></div>
+<div class="sparkle-container" id="sparkles"></div>
+
+<header>
+  <h1>灵 感 盒 子</h1>
+  <p>摇一摇，灵感就来了</p>
+</header>
+
+<div class="main">
+  <div class="box-selector" id="boxSelector">
+    <div class="box-btn active" data-type="noun" onclick="selectBox(this)">
+      <div class="box-icon">📦</div>
+      <div class="box-label">名词盒子</div>
+    </div>
+    <div class="box-btn" data-type="verb" onclick="selectBox(this)">
+      <div class="box-icon">📦</div>
+      <div class="box-label">动词盒子</div>
+    </div>
+    <div class="box-btn" data-type="adj" onclick="selectBox(this)">
+      <div class="box-icon">📦</div>
+      <div class="box-label">形容词盒子</div>
+    </div>
+    <div class="box-btn" data-type="color" onclick="selectBox(this)">
+      <div class="box-icon">📦</div>
+      <div class="box-label">颜色盒子</div>
+    </div>
+  </div>
+
+  <div class="shake-area">
+    <div class="magic-box" id="magicBox" onclick="shakeBox()">
+      <div class="glow"></div>
+      <div class="box-question">🎲</div>
+    </div>
+    <div class="results" id="results">
+      <div class="hint">选择一个盒子，点击摇一摇</div>
+    </div>
+  </div>
+</div>
+
+<div class="history-section" id="historySection" style="display:none">
+  <div class="history-title">历史记录</div>
+  <div class="history-list" id="historyList"></div>
+</div>
+
+<script>
+const wordPools = {
+noun: [
+'月亮','太阳','星星','云朵','闪电','暴雨','台风','雪崩','冰柱','火山',
+'岩浆','沙漠','绿洲','沼泽','悬崖','峡谷','溶洞','冰川','瀑布','暗河',
+'树根','年轮','枯叶','荆棘','蒲公英','向日葵','芦苇','苔藓','藤蔓','仙人掌',
+'红树林','竹节','松果','橡实','椰壳','莲蓬','藕节','菱角','芡实','苍耳',
+'琥珀','茧','蛛网','蜂巢','蚁穴','蛇蜕','蝉壳','贝壳','珊瑚','鱼鳞',
+'羽翼','兽骨','鹿角','象牙','龟甲','猫眼','蛇瞳','鹰喙','鲨鳃','鲸脊',
+'锚','锁','钥匙','铃铛','罗盘','沙漏','天平','齿轮','弹簧','活塞',
+'刀刃','锤头','铁砧','焊枪','喷灯','砂轮','锉刀','钢锯','凿子','扳手',
+'钳子','螺丝','铆钉','铁丝','钢缆','链条','轴承','曲轴','凸轮','飞轮',
+'试管','烧杯','酒精灯','温度计','气压计','万用表','示波器','镜头','快门','光圈',
+'胶片','画布','墨水','颜料','调色刀','刮刀','刻刀','画架','画板','速写本',
+'棋盘','骰子','扑克牌','陀螺','万花筒','棱镜','放大镜','显微镜','望远镜','潜望镜',
+'灯笼','蜡烛','火柴','打火机','油灯','手电','探照灯','霓虹灯','信号弹','烟花',
+'硬币','纸币','印章','戒指','项链','手镯','耳环','腰带','头冠','徽章',
+'斗笠','蓑衣','围巾','手套','面具','眼罩','盔甲','披风','长靴','木屐',
+'排风扇','抽油烟机','暖气片','空调','电风扇','加湿器','除湿机','空气净化器','吸尘器','洗衣机',
+'铁轨','枕木','信号灯','闸机','栈桥','吊桥','悬索桥','拱桥','立交桥','天桥',
+'路标','里程碑','减速带','护栏','路障','收费站','加油站','服务区','停车场','洗车场',
+'水泥','钢筋','砖块','瓷砖','玻璃幕墙','脚手架','塔吊','升降机','搅拌车','挖掘机',
+'推土机','压路机','起重机','叉车','拖拉机','收割机','播种机','无人机','机器人','机械臂',
+'电路板','芯片','电阻','电容','电感','二极管','三极管','继电器','变压器','保险丝',
+'开关','插座','电线','电缆','光纤','天线','雷达','卫星','基站','路由器',
+'屏幕','键盘','鼠标','音箱','麦克风','摄像头','打印机','扫描仪','投影仪','显示器',
+'电池','充电器','太阳能板','风力发电机','水轮机','汽轮机','内燃机','电动机','发电机','压缩机',
+'针管','止血钳','手术刀','缝合针','听诊器','血压计','体温计','处方','药瓶','胶囊',
+'绷带','石膏','轮椅','担架','氧气瓶','呼吸机','监护仪','除颤器','起搏器','内窥镜',
+'档案袋','密封条','公章','合同','身份证','护照','签证','车牌','门禁卡','钥匙扣',
+'拉链','纽扣','别针','回形针','订书钉','图钉','胶带','绳结','搭扣','铰链',
+'幕墙','天窗','百叶窗','卷帘门','防盗门','防火门','旋转门','推拉门','折叠门','感应门',
+'烟囱','排气孔','通风口','排水管','消防栓','路灯','红绿灯','斑马线','减速带','盲道',
+'钟楼','水塔','瞭望塔','信号塔','输电塔','电视塔','灯塔','烽火台','瞭望哨','岗亭',
+'注射','输液','化验','X光片','CT片','绷带卷','酒精棉','碘伏瓶','创可贴','缝合线',
+'井盖','篦子','沟渠','下水道','雨水管','化粪池','沉淀池','过滤网','溢流堰','节制闸',
+'断头台','绞刑架','铁处女','电椅','审讯灯','隔离墙','铁丝网','瞭望塔','探照灯','警报器',
+'方向盘','油门','刹车','离合器','挡位','仪表盘','后视镜','雨刷器','安全带','安全气囊',
+'胎压','轮毂','排气管','消声器','涡轮增压器','散热器','冷凝器','蒸发器','膨胀阀','节温器',
+'车床','铣床','刨床','磨床','钻床','镗床','拉床','齿轮加工机床','数控机床','加工中心',
+'电火花','线切割','激光切割','水刀切割','等离子切割','超声波加工','电解加工','化学加工','3D打印','快速成型',
+'注塑机','吹塑机','压铸机','挤压机','轧机','锻造液压机','冲压机','折弯机','剪板机','卷板机',
+'铁锈','铜绿','铝氧化','不锈钢','黄铜','青铜','红铜','白铜','钨钢','高速钢',
+'碳纤维','玻璃钢','凯夫拉','石棉','云母','硅胶','环氧树脂','聚氨酯','聚四氟乙烯','聚碳酸酯',
+' TNT','硝化甘油','黑火药','引信','雷管','导火索','防弹衣','钢盔','盾牌','路障',
+'指纹','掌纹','虹膜','声纹','齿痕','疤痕','胎记','皱纹','雀斑','老年斑',
+'血渍','汗渍','油渍','墨渍','锈斑','霉斑','水渍','烟熏','焦痕','刮痕',
+'绳结','活结','死结','蝴蝶结','水手结','称人结','渔人结','双套结','抓结','普鲁士结',
+'回声','耳鸣','心跳','脉搏','呼吸','鼾声','梦话','呢喃','呜咽','嘶吼',
+'影子','倒影','折射','光斑','彩虹','海市蜃楼','极光','日晕','月晕','佛光',
+'闪电球','球状闪电','圣艾尔摩之火','磷火','鬼火','蓝焰','白炽','弧光','电弧','焊花',
+'伤口','疤痕','淤青','血痂','水泡','冻疮','烫伤','擦伤','割伤','刺伤',
+'缝线','钢钉','石膏','支架','假肢','义眼','假牙','助听器','拐杖','轮椅',
+'密码','验证码','条形码','二维码','RFID','指纹锁','虹膜锁','人脸识别','声控锁','磁卡锁',
+'引擎','涡轮','马达','发电机','蓄电池','散热片','排气阀','减压阀','安全阀','单向阀',
+'水泥柱','承重墙','隔断','幕墙','防火层','防水层','保温层','隔音棉','钢筋网','地脚螺栓',
+'压缩机','冷凝器','蒸发器','节流阀','制冷剂','冷冻油','干燥过滤器','储液器','四通阀','化霜器',
+'银幕','投影幕','绿幕','蓝幕','反光板','柔光箱','蜂巢格栅','束光筒','色片','滤镜',
+'偏振镜','减光镜','渐变镜','UV镜','星光镜','柔光镜','鱼眼镜头','微距镜头','广角镜头','长焦镜头',
+'反转片','正片','负片','黑白胶片','彩色胶片','拍立得','中画幅','大画幅','移轴镜头','折返镜头',
+'幻觉','噩梦','白日梦','幻想','妄想','执念','记忆','遗忘','直觉','预感',
+'恐惧','焦虑','兴奋','无聊','好奇','愧疚','嫉妒','孤独','迷茫','狂喜',
+'伤口','痂','旧伤','裂痕','碎片','残骸','废墟','遗迹','废墟','瓦砾',
+'泡沫','气泡','浪花','涟漪','漩涡','急流','暗涌','潮汐','退潮','涨潮',
+'灰烬','烟尘','炭灰','焦炭','余烬','火星','火苗','焰心','外焰','内焰',
+'刀疤','枪眼','弹孔','裂口','豁口','缺口','断口','茬口','毛刺','飞边',
+'载体','容器','通道','回路','开关','阀门','接口','终端','节点','枢纽'
+],
+verb: [
+'碎裂','炸开','撕裂','碾压','崩塌','迸溅','喷涌','倾泻','倒灌','冲刷',
+'侵蚀','剥落','脱落','塌陷','垮塌','翻滚','扭曲','弯折','折断','劈开',
+'砍断','切断','割裂','碾碎','粉碎','磨碎','嚼碎','咬穿','刺穿','戳破',
+'撕裂','扯断','拽掉','掰断','拧断','拧碎','揉碎','捏扁','锤扁','锤碎',
+'砸烂','摔碎','撞碎','碰碎','击碎','敲碎','凿穿','钻透','挖空','掏空',
+'剖开','切开','劈开','撕开','扯开','揭开','撬开','掰开','砸开','撞开',
+'炸开','崩开','裂开','绽开','冲开','破开','裂口','开口','张口','裂嘴',
+'融化','消融','蒸发','沸腾','冒泡','鼓泡','翻涌','汹涌','咆哮','怒吼',
+'嘶吼','尖叫','哀嚎','呜咽','低吟','呢喃','嘟囔','嘀咕','呻吟','叹息',
+'喘息','咳嗽','喷嚏','呕吐','反胃','痉挛','抽搐','颤抖','哆嗦','战栗',
+'凝固','结晶','冰封','冻结','封印','封锁','禁锢','捆绑','拴住','缠绕',
+'编织','穿插','交错','盘绕','环绕','螺旋','旋转','翻转','颠倒入','倾覆',
+'覆盖','淹没','浸透','渗透','渗入','渗透','浸润','浸润','浸染','浸渍',
+'燃烧','点燃','熄灭','冒烟','阴燃','炙烤','灼烧','焚烧','烧焦','碳化',
+'灰化','升华','汽化','凝结','冷凝','沉积','沉淀','析出','结晶','沉淀',
+'飘散','弥漫','扩散','蔓延','扩散','蔓延','扩散','扩散','弥漫','弥漫',
+'流淌','倾泻','奔涌','喷薄','迸发','迸溅','飞溅','迸射','喷射','喷发',
+'弹射','弹跳','弹开','弹出','弹出','弹回','弹起','跳起','跃起','腾起',
+'升起','飘起','飞起','飘浮','悬浮','飘荡','游荡','飘移','漂移','滑移',
+'滑动','滑行','滚动','翻滚','旋转','转动','转动','转动','振荡','震荡',
+'脉动','波动','涟漪','荡漾','漾动','澎湃','激荡','冲撞','碰撞','撞击',
+'敲击','捶打','拍击','鞭打','抽打','击打','搏击','格斗','扭打','厮打',
+'搏斗','挣扎','反抗','抵抗','抵挡','抵御','抵抗','顽抗','死扛','硬撑',
+'缠斗','胶着','僵持','对峙','对视','凝视','瞪视','注视','窥视','偷窥',
+'潜伏','埋伏','突袭','伏击','围攻','夹击','包抄','合围','斩首','突进',
+'冲锋','猛攻','强攻','攻破','击溃','粉碎','瓦解','分解','分裂','割裂',
+'缝合','愈合','结痂','复原','再生','重生','复活','苏醒','复苏','复苏',
+'萌芽','抽枝','开花','结果','凋零','枯萎','腐烂','变质','发酵','发霉',
+'生锈','氧化','腐蚀','风化','侵蚀','磨损','老化','退化','衰变','衰变',
+'蜕变','变身','变形','异变','突变','巨变','骤变','渐变','演化','进化',
+'轮回','循环','反复','重现','再现','倒流','回溯','追忆','追溯','回忆',
+'回想','回想','怀想','眷恋','依恋','留恋','不舍','难舍','惜别','诀别',
+'告别','离别','离别','重逢','相遇','邂逅','擦肩','路过','驻足','回眸',
+'凝望','眺望','瞭望','仰望','俯瞰','鸟瞰','环顾','扫视','瞥见','察觉',
+'发现','探寻','寻觅','搜索','追踪','追捕','追逐','追赶','逃脱','逃离',
+'躲避','藏匿','隐蔽','隐遁','消失','消散','蒸发','湮灭','沉没','沉入',
+'浮现','冒出','涌出','喷出','窜出','弹出','跳出','跃出','升起','浮出',
+'钻入','潜入','隐入','沉入','坠入','陷入','没入','深入','扎入','刺入',
+'穿透','贯穿','贯穿','贯通','连接','衔接','咬合','嵌合','镶嵌','镶嵌',
+'拼接','组装','搭建','架构','构建','塑造','刻画','描绘','渲染','烘托',
+'衬托','对比','冲突','碰撞','交融','融合','渗透","浸润','染上','沾染',
+'浸入','泡入','沉入','投入','嵌入','注入','灌入','倒进','流入','泻入',
+'吞没','吞噬','吞噬','蚕食','鲸吞','啃噬','啃食','咀嚼','消化','吸收',
+'排斥','抵抗','抵御','防御','屏蔽','阻挡','拦截','断开','切断','隔绝',
+'隔离','封闭','封锁','禁闭','囚禁','关押','束缚','枷锁','羁绊','纠缠',
+'纠缠','缠绵','纠葛','纷争','争执','冲突','对抗','对决','较量','博弈',
+'碾压','压扁','压碎','压紧','压实','压缩','挤压','拧紧','旋紧','锁死',
+'焊死','钉死','铆死','粘牢','封死','堵死','塞住','挡住','遮住','盖住',
+'掩埋','埋藏','隐藏','藏匿','隐匿','遮蔽','遮掩','掩饰','伪装','伪装',
+'暴露','揭露','揭示','揭开','揭穿','戳穿','拆穿','识破','看穿','看透',
+'洞察','明察','审视','检视','端详','打量','度量','揣摩','琢磨','推敲',
+'斟酌','权衡','比较','取舍','抉择','决断','拍板','定夺','裁决','判决',
+'宣判','执行','落实','贯彻','推进','推动','驱动','引领','导航','掌舵',
+'驾驭','操控','操纵','控制','掌控','把持','主宰','支配','调度','指挥',
+'发号施令','吆喝','呐喊','助威','鼓劲','激励','鼓舞','煽动','蛊惑','怂恿',
+'唆使','引诱','诱惑','诱导','误导','欺骗','蒙蔽','隐瞒','掩饰','遮掩',
+'坦白','交代','供认','招供','承认','认可','默认','许可','允许','准许',
+'宽恕','原谅','饶恕','赦免','释放','解脱','解救','拯救','救赎','赎罪',
+'报复','复仇','讨伐','征讨','讨伐','声讨','谴责','指责','批评','批判',
+'审判','判决','量刑','处决','行刑','斩首','绞杀','枪决','注射','安乐死',
+'镇压','压制','打压','排挤','歧视','偏见','成见','刻板','印象','标签',
+'刻板印象','固有观念','思维定式','路径依赖','惯性思维','盲从','随大流','跟风',
+'逆行','叛逆','反叛','颠覆','推翻','打倒','否定','质疑','怀疑','猜疑',
+'猜忌','忌惮','畏惧','恐惧','恐慌','惊恐','惊慌','惊骇','震撼','震惊',
+'震颤','震怒','暴怒','狂怒','歇斯底里','崩溃','坍塌','瓦解','四分五裂'
+],
+adj: [
+'血淋淋','黏糊糊','湿哒哒','沉甸甸','轻飘飘','软绵绵','硬邦邦','脆生生',
+'亮晶晶','冷冰冰','热乎乎','暖洋洋','火辣辣','凉飕飕','黑乎乎','白花花',
+'灰蒙蒙','雾蒙蒙','毛茸茸','光秃秃','干巴巴','皱巴巴','脏兮兮','乱糟糟',
+'紧绷绷','松垮垮','圆滚滚','瘦巴巴','胖乎乎','扁塌塌','厚墩墩','薄如蝉翼',
+'炸裂式','撕裂般','粉碎性','毁灭性','颠覆性','决定性','致命性','颠覆性','突破性','颠覆性',
+'刺目','刺耳','刺鼻','刺骨','灼目','灼热','滚烫','冰冷','滚烫','滚热',
+'滚热','冰凉','透骨','彻骨','钻心','蚀骨','噬心','灼心','烧心','冰心',
+'灼痛','刺痛','绞痛','剧痛','隐痛','钝痛','锐痛','撕裂痛','切割痛','烧灼痛',
+'触目惊心','毛骨悚然','不寒而栗','令人窒息','歇斯底里','心惊肉跳','惊心动魄',
+'排山倒海','翻天覆地','石破天惊','惊天动地','摧枯拉朽','势如破竹','势不可挡',
+'惊涛骇浪','山崩地裂','天崩地裂','地动山摇','翻江倒海','移山填海',
+'血肉模糊','面目全非','支离破碎','千疮百孔','遍体鳞伤','体无完肤',
+'残破','破损','碎裂','断裂','崩裂','开裂','龟裂','撕裂','破裂','裂开',
+'崩塌','坍塌','垮塌','塌陷','沉陷','塌方','滑坡','崩塌','崩落','塌落',
+'歪斜','倾倒','摇摇欲坠','岌岌可危','危如累卵','千钧一发',
+'粘稠','浓稠','黏腻','滑腻','油腻','浑浊','混沌','混沌不清','模糊','朦胧',
+'晕眩','眩晕','恍惚','迷离','恍惚','迷糊','迷蒙','迷惘','迷幻','致幻',
+'诡异','诡异','怪诞','荒诞','离奇','匪夷所思','超现实','不真实','梦幻','梦游般',
+'鬼魅','幽暗','阴森','森然','凛然','阴暗','昏暗','暗黑','漆黑','幽冥',
+'深邃','幽深','深不可测','深不见底','暗无天日','伸手不见五指',
+'诡谲','波谲云诡','变化莫测','变幻无常','瞬息万变','难以捉摸',
+'桀骜不驯','不羁','狂放','恣意','放肆','肆无忌惮','任性','乖张','乖戾',
+'暴烈','猛烈','凶猛','凶悍','凶残','凶险','凶险异常','危险','危急','紧迫',
+'逼仄','压抑','沉闷','窒闷','窒息感','压迫感','紧迫感','危机感','不安感','焦灼感',
+'焦灼','焦急','焦虑','烦躁','暴躁','急躁','暴躁','狂躁','歇斯底里','烦躁不安',
+'孤绝','孤立','孤独','寂寞','冷清','荒凉','苍凉','萧瑟','萧索','寂寥',
+'惨淡','凄惨','凄厉','凄然','凄苦','凄清','凄凉','凄切','凄楚','悲凉',
+'悲壮','悲怆','悲惨','悲恸','哀恸','哀婉','哀怨','哀伤','哀戚','哀切',
+'惨烈','壮烈','激烈','剧烈','猛烈','狂暴','暴虐','残暴','残忍','狠毒',
+'毒辣','刻毒','尖刻','尖锐','锋利','锐利','犀利','敏锐','灵敏','机敏',
+'粗犷','粗粝','粗野','野性','原始','蛮荒','荒蛮','野蛮','彪悍','剽悍',
+'强悍','强韧','坚韧','刚硬','刚烈','刚猛','刚勇','刚毅','刚强','刚正',
+'铁血','冷酷','冷峻','冷硬','冷冽','冷峭','冷傲','冷艳','冷寂','冷清',
+'炽烈','灼热','滚烫','滚热','灼人','发烫','发烫','灼目','耀眼','炫目',
+'炫目','夺目','醒目','刺目','刺眼','刺目','耀目','灿烂','璀璨','辉煌',
+'瑰丽','绮丽','华丽','壮丽','绚丽','斑斓','缤纷','灿烂','夺目','极光般的',
+'诡谲的','神秘的','未知的','不可知的','不可名状的','不可描述的','超越想象的','超现实的',
+'废墟般的','荒诞的','荒谬的','荒唐的','不可思议的','出轨的','疯狂的','疯癫的',
+'癫狂的','偏执的','病态的','扭曲的','变形的','畸形的','怪异的','异形的',
+'异态的','异变的','突变的','突发的','骤然的','猝不及防的','始料未及的','出乎意料的',
+'惊天的','动地的','震撼的','震慑的','骇人的','悚然的','可怖的','可怕的',
+'恐怖的','狰狞的','凶恶的','凶险的','惊险的','危急的','紧要的','命悬一线的',
+'千钧一发的','迫在眉睫的','刻不容缓的','火烧眉毛的','燃眉之急的','十万火急的',
+'令人心悸的','令人胆寒的','令人发指的','令人作呕的','令人毛骨悚然的','令人窒息的',
+'令人心惊肉跳的','令人肾上腺素飙升的','令人血脉偾张的','令人目眩神迷的',
+'令人魂牵梦萦的','令人心驰神往的','令人拍案叫绝的','令人叹为观止的',
+'令人叹为观止的','令人拍案叫绝的','令人击节赞叹的','令人拍手称快的',
+'令人热血沸腾的','令人心潮澎湃的','令人激情澎湃的','令人意气风发的',
+'令人意兴阑珊的','令人兴味索然的','令人索然无味的','令人提不起劲的',
+'令人倦怠的','令人倦怠的','令人疲惫的','令人精疲力竭的','令人身心俱疲的',
+'令人心力交瘁的','令人憔悴的','令人消瘦的','令人枯槁的','令人形容枯槁的',
+'令人呆滞的','令人麻木的','令人游移不定的','令人举棋不定的','令人瞻前顾后的',
+'令人畏首畏尾的','令人胆怯的','令人怯懦的','令人畏缩的','令人退缩的',
+'暗黑','漆黑','墨黑','幽黑','玄黑','炭黑','焦黑','黝黑',
+'惨白','灰白','苍白','煞白','铅灰','铁灰','银灰','烟灰','冷灰',
+'血红','暗红','殷红','绛红','猩红','火红','赤红','朱红','锈红','砖红',
+'暗金','亮银','古铜','斑驳','锈蚀','风化','龟裂','剥落','起泡','粉化',
+'酥化','脆化','硬化','老化','碳化','氧化','硫化','氮化','磷化','硅化',
+'金属质感','工业感','机械感','锈蚀感','腐蚀感','风化感','磨损感','消耗感',
+'碾压感','撕裂感','切割感','碰撞感','冲击感','爆炸感','碎裂感','崩解感',
+'窒息感','压迫感','压迫感','紧迫感','危机感','失重感','眩晕感','迷幻感',
+'致幻感','幻觉感','梦幻感','超现实感','不真实感','虚幻感','飘忽感','悬空感',
+'坠坠感','跌落感','下坠感','失速感','失控感','崩溃感','断裂感','撕裂感',
+'撕裂般的','切割般的','碾压般的','灼烧般的','冰冻般的','电击般的','穿透般的',
+'撕裂性的','粉碎性的','毁灭性的','颠覆性的','革命性的','开创性的','突破性的',
+'爆炸性的','爆破性的','轰鸣的','隆隆作响的','铮铮作响的','铮铮铁骨般的',
+'坚如磐石的','稳如泰山的','固若金汤的','牢不可破的','坚不可摧的','不可撼动的',
+'不可逆转的','不可挽回的','不可救药的','不可收拾的','不可阻挡的','不可遏制的',
+'不可抑制的','不可控制的','不可估量的','不可限量的','不可预测的','不可预知的',
+'出乎意料的','始料未及的','猝不及防的','超乎想象的','难以想象的','难以置信的',
+'难以名状的','难以言说的','难以言喻的','难以描述的','难以刻画的','难以表达的',
+'抠脚的','牛掰的','狠的','绝的','炸的','猛的','烈的','硬核的',
+'沙雕的','离谱的','夸张的','魔幻的','魔性的','有毒的','上头的','下头的',
+'上瘾的','戒不掉的','欲罢不能的','停不下来的','一遍过','一遍就够的','反复看的',
+'细思极恐的','后劲大的','余味长的','回甘的','苦涩后的','甘甜的','酸爽的',
+'过瘾的','爽的','爽到飞的','爽翻的','绝绝子的','封神的','出圈的',
+'脱稿的','半成品的','未完成的','进行中的','马赛克的','模糊的','失焦的',
+'过曝的','欠曝的','高对比的','低饱和的','高饱和的','褪色的','偏色的',
+'色偏的','暖调的','冷调的','暗调的','亮调的','中间调的','低调的','高调的',
+'克制的','放纵的','收敛的','外放的','内敛的','张扬的','隐忍的','爆发的',
+'压抑的','渲泄的','宣泄的','倾吐的','倾泻的','喷涌的','涌出的','溢出的'
+],
+color: [
+'干涸血色','铁锈红','尸蜡黄','焦黑','骨灰白','脓液黄','淤青紫','疤痕粉',
+'铁灰','铅灰','银灰','烟灰','炭灰','墨灰','冷灰','暖灰','中性灰','深灰',
+'钛白','锌白','铅白','象牙白','米白','乳白','雪白','霜白','月白','珍珠白',
+'蟹壳青','鸭蛋青','鱼肚白','天青','粉青','豆青','梅子青','冬青','葱青','苍青',
+'黛青','靛青','石青','群青','钴蓝','湖蓝','天蓝','雾蓝','冰蓝','午夜蓝',
+'藏蓝','宝蓝','海蓝','深蓝','墨蓝','暗蓝','铁蓝','钢蓝','矢车菊蓝','钴蓝',
+'绛紫','茄紫','槿紫','暮光紫','丁香紫','风信子紫','薰衣草紫','鸢尾紫','葡萄紫','紫檀',
+'暗紫','深紫','墨紫','夜紫','星紫','雾紫','烟紫','灰紫','粉紫','藕荷',
+'绯红','猩红','殷红','绛红','朱红','赤红','火红','锈红','砖红','鹤顶红',
+'胭脂红','石榴红','山茶红','玫瑰红','樱桃红','珊瑚红','桃红','粉红','暗红','酒红',
+'鹅黄','杏黄','橘黄','橙黄','金黄','姜黄','土黄','赭 黄','藤黄','雄黄',
+'栀子黄','柠檬黄','蛋黄','蜡黄','枯黄','暗黄','土黄','焦黄','麦黄','米黄',
+'苔绿','橄榄绿','松石绿','翡翠绿','翠绿','草绿','嫩绿','柳绿','竹绿','薄荷绿',
+'深绿','墨绿','暗绿','灰绿','烟绿','雾绿','海绿','铜绿','锈绿','枯绿',
+'孔雀绿','苹果绿','抹茶绿','森林绿','云杉绿','竹叶青','松花绿','莲绿','铜绿','碧绿',
+'金铜色','赤金色','暗金色','旧金色','琥珀金','蜂蜜色','焦糖色','咖啡色','巧克力色','栗色',
+'古铜色','黄铜色','红铜色','青铜色','紫铜色','玫瑰金','香槟金','铂金','亮银','旧银',
+'哑光银','磨砂银','珠光白','珠光粉','珠光金','亚光黑','亮光黑','钢琴黑','炭黑','墨黑',
+'漆黑','曜黑','极夜黑','深空灰','太空灰','星尘灰','月岩灰','陨石灰','玄武灰','板岩灰',
+'砂岩灰','水泥灰','混凝土灰','沥青黑','柏油黑','橡胶黑','碳纤维黑','磨砂黑','丝绒黑','天鹅绒黑',
+'荧光绿','荧光黄','荧光橙','荧光粉','荧光蓝','荧光紫','荧光红','荧光白','霓虹蓝','霓虹粉',
+'霓虹紫','霓虹绿','霓虹红','霓虹橙','电光蓝','电光紫','电光绿','极光绿','极光蓝','极光紫',
+'极光粉','极光金','极光白','激光红','激光绿','激光蓝','等离子蓝','等离子紫','电弧蓝','电弧白',
+'焊接白','锻造红','淬火蓝','回火黄','氧化蓝','发蓝','烤蓝','磷化灰','钝化彩虹','电镀银',
+'铬白','镍银','镀锌灰','镀铜红','镀金','镀玫瑰金','镀枪灰','镀香槟金','镀黑铬','镀黑镍',
+'透明','半透明','乳浊','浑浊','雾面','磨砂','珠光','哑光','亮光','丝光',
+'珠光','偏光','变彩','猫眼','星光','月光','日光','灯光','烛光','火光',
+'晨光','暮光','极光','虹光','荧光','磷光','冷光','暖光','柔光','硬光',
+'顺光','逆光','侧光','顶光','底光','轮廓光','眼神光','发丝光','背景光','补光',
+'高光','阴影','明暗交界线','反射光','折射光','散射光','衍射光','干涉光','偏振光','自然光',
+'火红色','烧焦色','熔岩红','岩浆橙','地心红','熔融金','沸腾橙','灼热白','炽热黄','炽烈红',
+'冰蓝色','冻伤紫','霜冻白','极寒蓝','冻土灰','冰川蓝','冰裂纹白','冰晶蓝','霜蓝色','雪光白',
+'沙漠黄','戈壁灰','盐湖白','红土色','黄土色','黑土色','紫土色','白垩色','石灰白','赭石色',
+'氧化铁红','氧化铁黄','氧化铁黑','氧化铜绿','氧化铝白','氧化锌白','氧化钛白','氧化铬绿','二氧化钛白','四氧化三铁黑',
+'海蓝色','深海蓝','浅海蓝','海雾灰','海浪白','珊瑚橙','海藻绿','海带褐','贝壳粉','沙滩黄',
+'泡沫白','浪花白','潮汐蓝','漩涡灰','暗流蓝','深渊黑','海底绿','浅滩蓝','礁石灰','盐白',
+'森林绿','树冠绿','树皮褐','苔藓绿','落叶黄','新芽绿','枯枝灰','年轮褐','果皮黄','果肉橙',
+'花蕊黄','花瓣粉','花瓣白','花瓣紫','花瓣红','叶片绿','茎秆绿','根系褐','果实红','种子褐',
+'天空蓝','云朵白','夕阳橙','朝霞红','暮霞紫','月夜蓝','星光银','雷雨灰','彩虹色','雾气灰',
+'城市灰','钢筋色','水泥色','玻璃蓝','幕墙绿','路标黄','警示红','警戒橙','安全绿','管道灰',
+'机油黑','冷却液绿','制动液黄','防腐橙','防锈红','保温银','隔音灰','防火白','密封黑','连接银',
+'动脉红','静脉蓝','皮肤粉','骨白','牙白','指甲粉','虹膜蓝','瞳孔黑','头发褐','唇红',
+'舌红','牙龈粉','耳廓粉','指甲白','关节褐','肌腱白','脂肪黄','骨髓红','脑灰','脊髓白',
+'神经白','血管红','淋巴结粉','软骨白','硬骨白','肌红','肌白','筋膜银','腹膜粉','浆膜亮',
+'烧蓝','磨砂银','拉丝金','拉丝银','镜面银','镜面金','波纹蓝','水波纹','鱼鳞纹','蛇皮纹',
+'鳄鱼纹','蜥蜴纹','虎纹','豹纹','斑马纹','奶牛纹','蟒蛇纹','龟甲纹','贝壳纹','木纹',
+'石纹','云纹','水纹','冰裂纹','闪电纹','树皮纹','年轮纹','叶脉纹','指纹','掌纹',
+'视网膜灼伤后的白','骨头缝里渗出的黄','皮肤下淤积的紫','内脏深处翻涌的红',
+'从天灵盖直劈下来的闪电白','刀口翻开的肉红','三度烧伤的焦黑','冻伤的紫黑',
+'动脉喷溅的鲜红','静脉涌出的暗红','瞳孔收缩时闪过的蓝','从裂开的指甲渗出的粉',
+'从指缝间漏出来的光','从胸腔里涌上来的暗红','从碎裂的屏幕后面溢出的蓝',
+'从废墟里钻出来的绿','从铁锈底下露出来的黑','从焊缝中间迸出来的白',
+'从冰裂的缝里透上来的蓝','从烧焦的墙壁上飘下来的灰','从针管里推出来的透明',
+'从闪电尾部甩出来的紫','从爆炸中心扩散出来的白','从暴雨缝隙里漏下来的银',
+'从齿轮咬合面挤出来的黄','从涂鸦墙上剥落下来的红','从旧照片底片里浮上来的棕',
+'从皮夹克褶皱里渗出来的黑','从人孔盖缝隙里冒出来的蒸汽白','从拳头骨节上擦出来的红'
+]
+};
+
+const boxNames = { noun:'名词', verb:'动词', adj:'形容词', color:'颜色' };
+let currentType = 'noun';
+let history = [];
+let isShaking = false;
+
+function initSparkles(){
+  const c=document.getElementById('sparkles');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.setProperty('--dur',(2+Math.random()*4)+'s');
+    s.style.setProperty('--delay',(Math.random()*5)+'s');
+    s.style.setProperty('--op',(.3+Math.random()*.5).toString());
+    s.style.width=s.style.height=(1+Math.random()*3)+'px';
+    const colors=['#fff','#a78bfa','#60a5fa','#c084fc','#e0d4f7'];
+    s.style.background=colors[Math.floor(Math.random()*colors.length)];
+    c.appendChild(s);
+  }
+}
+
+function selectBox(el){
+  document.querySelectorAll('.box-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  currentType=el.dataset.type;
+}
+
+function getRandomWords(pool,count){
+  const shuffled=[...pool].sort(()=>Math.random()-.5);
+  return shuffled.slice(0,count);
+}
+
+function playShakeSound(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const duration=.5;
+    const sr=ctx.sampleRate;
+    const buffer=ctx.createBuffer(1,sr*duration,sr);
+    const data=buffer.getChannelData(0);
+    for(let i=0;i<data.length;i++){
+      const t=i/sr;
+      const env=Math.exp(-t*8)*(.3+.7*Math.random());
+      const crackle=Math.random()>.97?1:0;
+      data[i]=(Math.random()*2-1)*env*.3+crackle*.1;
+    }
+    const source=ctx.createBufferSource();
+    source.buffer=buffer;
+    const filter=ctx.createBiquadFilter();
+    filter.type='bandpass';filter.frequency.value=3000;filter.Q.value=.5;
+    const gain=ctx.createGain();
+    gain.gain.value=.4;
+    source.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
+    source.start(ctx.currentTime);
+    source.stop(ctx.currentTime+duration);
+
+    const duration2=.3;
+    const buffer2=ctx.createBuffer(1,sr*duration2,sr);
+    const data2=buffer2.getChannelData(0);
+    for(let i=0;i<data2.length;i++){
+      const t=i/sr;
+      const env2=Math.exp(-t*10)*(.2+.8*Math.random());
+      data2[i]=(Math.random()*2-1)*env2*.25;
+    }
+    const source2=ctx.createBufferSource();
+    source2.buffer=buffer2;
+    const filter2=ctx.createBiquadFilter();
+    filter2.type='bandpass';filter2.frequency.value=4000;filter2.Q.value=.3;
+    source2.connect(filter2);filter2.connect(gain);
+    source2.start(ctx.currentTime+.22);
+    source2.stop(ctx.currentTime+.22+duration2);
+  }catch(e){}
+}
+
+function createBurst(x,y){
+  const colors=['#a78bfa','#60a5fa','#c084fc','#e0d4f7','#f0abfc','#818cf8'];
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');
+    p.className='burst-particle';
+    const angle=Math.random()*Math.PI*2;
+    const dist=40+Math.random()*60;
+    p.style.setProperty('--tx',Math.cos(angle)*dist+'px');
+    p.style.setProperty('--ty',Math.sin(angle)*dist+'px');
+    p.style.left=x+'px';p.style.top=y+'px';
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    p.style.width=p.style.height=(2+Math.random()*4)+'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),800);
+  }
+}
+
+function shakeBox(){
+  if(isShaking)return;
+  isShaking=true;
+
+  const box=document.getElementById('magicBox');
+  const rect=box.getBoundingClientRect();
+  const cx=rect.left+rect.width/2;
+  const cy=rect.top+rect.height/2;
+
+  box.classList.remove('shaking');
+  void box.offsetWidth;
+  box.classList.add('shaking');
+
+  playShakeSound();
+  createBurst(cx,cy);
+
+  const results=document.getElementById('results');
+  results.innerHTML='';
+
+  setTimeout(()=>{
+    const words=getRandomWords(wordPools[currentType],3);
+    words.forEach((word,i)=>{
+      const card=document.createElement('div');
+      card.className='word-card';
+      card.textContent=word;
+      results.appendChild(card);
+      setTimeout(()=>{
+        card.classList.add('visible');
+        const r=card.getBoundingClientRect();
+        createBurst(r.left+r.width/2,r.top+r.height/2);
+      },i*150);
+    });
+
+    history.unshift({type:boxNames[currentType],words:[...words]});
+    if(history.length>20)history.pop();
+    updateHistory();
+
+    isShaking=false;
+    box.classList.remove('shaking');
+  },700);
+}
+
+function updateHistory(){
+  const sec=document.getElementById('historySection');
+  const list=document.getElementById('historyList');
+  if(history.length>1){
+    sec.style.display='block';
+    list.innerHTML='';
+    history.slice(1).forEach(h=>{
+      const item=document.createElement('div');
+      item.className='history-item';
+      item.innerHTML=`<span class="tag">${h.type}</span><span class="words">${h.words.join(' · ')}</span>`;
+      list.appendChild(item);
+    });
+  }
+}
+
+initSparkles();
+</script>
+</body>
+</html>
